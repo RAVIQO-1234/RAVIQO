@@ -1,4 +1,3 @@
-
 const {
   Client,
   GatewayIntentBits,
@@ -353,7 +352,7 @@ client.once("ready", () => {
   console.log(`💜 RAVIQO ONLINE jako ${client.user.tag}`);
 
   client.user.setPresence({
-    status: "online",
+    status: "dnd",
     activities: [{
       name: "RAVIQO • /pomoc",
       type: ActivityType.Watching
