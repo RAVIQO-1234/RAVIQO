@@ -19,7 +19,10 @@ if (!TOKEN || !CLIENT_ID || !GUILD_ID) {
 }
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers]
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMembers
+  ]
 });
 
 const purple = 0x9146FF;
@@ -95,6 +98,28 @@ const commands = [
     .addChannelOption(o =>
       o.setName("kanal")
         .setDescription("Kanał publikacji")
+        .addChannelTypes(ChannelType.GuildText)
+        .setRequired(true))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+
+  // NOWA KOMENDA REGULAMIN
+
+  new SlashCommandBuilder()
+    .setName("regulamin")
+    .setDescription("Publikuje własny regulamin serwera")
+    .addStringOption(o =>
+      o.setName("tytul")
+        .setDescription("Tytuł regulaminu")
+        .setMaxLength(256)
+        .setRequired(true))
+    .addStringOption(o =>
+      o.setName("tresc")
+        .setDescription("Wpisz własny regulamin")
+        .setMaxLength(4000)
+        .setRequired(true))
+    .addChannelOption(o =>
+      o.setName("kanal")
+        .setDescription("Kanał, na którym opublikować regulamin")
         .addChannelTypes(ChannelType.GuildText)
         .setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
@@ -266,6 +291,31 @@ client.on("interactionCreate", async interaction => {
       });
     }
 
+    // REGULAMIN
+
+    if (commandName === "regulamin") {
+      const title = interaction.options.getString("tytul");
+      const text = interaction.options.getString("tresc");
+      const channel = interaction.options.getChannel("kanal");
+
+      const embed = new EmbedBuilder()
+        .setColor(purple)
+        .setTitle(`📜 ${title}`)
+        .setDescription(text)
+        .setFooter({ text: "RAVIQO BOT • Regulamin serwera" })
+        .setTimestamp();
+
+      await channel.send({
+        embeds: [embed],
+        allowedMentions: { parse: [] }
+      });
+
+      return interaction.reply({
+        content: "✅ Regulamin został opublikowany!",
+        ephemeral: true
+      });
+    }
+
     // AKTUALIZACJE
 
     if (commandName === "aktualizacje") {
@@ -321,13 +371,17 @@ client.on("interactionCreate", async interaction => {
           "`/mute` – wyciszanie użytkownika\n\n" +
           "**Komendy serwera:**\n" +
           "`/ogloszenie` – publikowanie ogłoszeń\n" +
+          "`/regulamin` – publikowanie regulaminu\n" +
           "`/aktualizacje` – publikowanie aktualizacji\n" +
           "`/wiadomosc` – własna wiadomość\n" +
           "`/pomoc` – lista komend"
         )
         .setFooter({ text: "RAVIQO • Twój serwer, Twoje zasady" });
 
-      return interaction.reply({ embeds: [embed], ephemeral: true });
+      return interaction.reply({
+        embeds: [embed],
+        ephemeral: true
+      });
     }
 
   } catch (error) {
@@ -369,3 +423,4 @@ start().catch(error => {
   console.error("Nie udało się uruchomić RAVIQO:", error);
   process.exit(1);
 });
+
